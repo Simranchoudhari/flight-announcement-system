@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Flight Announcement System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Flight Announcement Scheduling System</h1>
+
+        <div>
+            <strong>Server Status:</strong> <span id="server-status">Checking...</span>
+        </div>
+
+        <h2>Schedule a Flight Announcement</h2>
+        <div>
+            <input type="text" id="flight" placeholder="Flight Number">
+            <input type="text" id="boarding_state" placeholder="Boarding State">
+            <input type="text" id="destination_state" placeholder="Destination State">
+            <input type="datetime-local" id="time">
+            <input type="text" id="message" placeholder="Announcement Message">
+            <button onclick="scheduleAnnouncement()">Schedule</button>
+        </div>
+
+        <h2>Scheduled Announcements</h2>
+        <table border="1" id="announcements-table">
+            <thead>
+                <tr>
+                    <th>Flight</th>
+                    <th>Boarding</th>
+                    <th>Destination</th>
+                    <th>Message</th>
+                    <th>Scheduled Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Scheduled announcements will appear here -->
+            </tbody>
+        </table>
+    </div>
+
+    <script src="/static/js/script.js"></script>
+</body>
+</html>

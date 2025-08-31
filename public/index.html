@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+
+<html lang="en" class="bg-gray-100 antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Announcement System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 25px;
+        }
+        input, select, textarea {
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s ease-in-out;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+        }
+        button {
+            border-radius: 8px;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="p-8">
+    <div class="container bg-white rounded-xl shadow-lg">
+        <h1 class="text-3xl font-bold text-gray-800 text-center mb-6">Flight Announcement System</h1>
+        <p id="server-status" class="text-center text-sm font-medium mb-4 text-gray-500">
+            Current Server: <span class="text-green-600">Active (3000)</span>
+        </p>
+
+        <div class="form-section bg-blue-50 p-6 rounded-lg border-2 border-blue-200 mb-8">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4">Generate Announcement</h2>
+            <form id="announcementForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="col-span-2 md:col-span-1">
+                    <label for="flightNumber" class="block text-sm font-medium text-gray-700">Flight Number:</label>
+                    <input type="text" id="flightNumber" name="flightNumber" required class="mt-1 block w-full px-3 py-2">
+                </div>
+                <div class="col-span-2 md:col-span-1">
+                    <label for="destination" class="block text-sm font-medium text-gray-700">Destination:</label>
+                    <input type="text" id="destination" name="destination" required class="mt-1 block w-full px-3 py-2">
+                </div>
+                <div class="col-span-2 md:col-span-1">
+                    <label for="announcementType" class="block text-sm font-medium text-gray-700">Announcement Type:</label>
+                    <select id="announcementType" name="type" required class="mt-1 block w-full px-3 py-2">
+                        <option value="">Select Type</option>
+                        <option value="departure">Departure</option>
+                        <option value="arrival">Arrival</option>
+                        <option value="boarding">Boarding</option>
+                        <option value="delay">Delay</option>
+                        <option value="cancellation">Cancellation</option>
+                    </select>
+                </div>
+                <div class="col-span-2 md:col-span-1">
+                    <label for="language" class="block text-sm font-medium text-gray-700">Language:</label>
+                    <select id="language" name="language" required class="mt-1 block w-full px-3 py-2">
+                        <option value="en">English</option>
+                        <option value="hi">Hindi</option>
+                    </select>
+                </div>
+                <div class="col-span-2">
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2">Generate Announcement</button>
+                </div>
+            </form>
+            <div id="announcementOutput" class="mt-6 border-t pt-4 border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-700">Announcement Playback:</h3>
+                <audio id="announcementAudio" controls class="w-full mt-2"></audio>
+                <p id="message" class="mt-2 text-green-600 font-medium"></p>
+            </div>
+        </div>
+
+        <div class="admin-section bg-gray-50 p-6 rounded-lg border-2 border-gray-200">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4 text-center">Admin Panel</h2>
+            <p class="text-center text-gray-500 mb-4">In a real app, this would be a separate, secure interface.</p>
+            <button id="showAdminFeatures" class="w-full bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2">Show Admin Features</button>
+            <div id="adminPanel" class="mt-6 space-y-6" style="display: none;">
+                <h3 class="text-lg font-semibold text-gray-700">Manage Flights</h3>
+                <form id="addFlightForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="text" name="flightNumber" placeholder="Flight Number" required class="w-full px-3 py-2">
+                    <input type="text" name="destination" placeholder="Destination" required class="w-full px-3 py-2">
+                    <input type="text" name="origin" placeholder="Origin" value="Delhi" class="w-full px-3 py-2">
+                    <input type="datetime-local" name="scheduledTime" class="w-full px-3 py-2">
+                    <select name="status" class="w-full px-3 py-2">
+                        <option value="On Time">On Time</option>
+                        <option value="Delayed">Delayed</option>
+                        <option value="Cancelled">Cancelled</option>
+                        <option value="Boarding">Boarding</option>
+                        <option value="Departed">Departed</option>
+                    </select>
+                    <input type="text" name="username" placeholder="Admin Username" required class="w-full px-3 py-2">
+                    <input type="password" name="password" placeholder="Admin Password" required class="w-full px-3 py-2">
+                    <button type="submit" class="col-span-2 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2">Add Flight</button>
+                </form>
+                <h4 class="text-base font-semibold text-gray-700">Existing Flights</h4>
+                <ul id="flightList" class="space-y-2"></ul>
+
+                <h3 class="text-lg font-semibold text-gray-700">Manage Announcement Templates</h3>
+                <form id="addAnnouncementForm">
+                    <input type="text" name="type" placeholder="Announcement Type (e.g., delay)" required class="w-full px-3 py-2">
+                    <textarea name="templateEnglish" placeholder="English Template (use {{variable}})" rows="3" required class="w-full px-3 py-2 mt-2"></textarea>
+                    <textarea name="templateHindi" placeholder="Hindi Template (use {{variable}})" rows="3" required class="w-full px-3 py-2 mt-2"></textarea>
+                    <input type="text" name="variables" placeholder="Variables (comma-separated, e.g., flightNumber,destination)" class="w-full px-3 py-2 mt-2">
+                    <input type="text" name="username" placeholder="Admin Username" required class="w-full px-3 py-2 mt-2">
+                    <input type="password" name="password" placeholder="Admin Password" required class="w-full px-3 py-2 mt-2">
+                    <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 mt-2">Add Template</button>
+                </form>
+                <h4 class="text-base font-semibold text-gray-700">Existing Announcement Templates</h4>
+                <ul id="announcementTemplateList" class="space-y-2"></ul>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const announcementForm = document.getElementById('announcementForm');
+            const announcementAudio = document.getElementById('announcementAudio');
+            const messageDiv = document.getElementById('message');
+            const showAdminFeaturesBtn = document.getElementById('showAdminFeatures');
+            const adminPanel = document.getElementById('adminPanel');
+            const serverStatusEl = document.getElementById('server-status');
+
+            const addFlightForm = document.getElementById('addFlightForm');
+            const flightList = document.getElementById('flightList');
+            const addAnnouncementForm = document.getElementById('addAnnouncementForm');
+            const announcementTemplateList = document.getElementById('announcementTemplateList');
+
+            // --- Server Configuration ---
+            const SERVERS = [
+                { name: 'Active', port: 3000 },
+                { name: 'Passive', port: 3001 }
+            ];
+            let currentServerIndex = 0;
+
+            const updateServerStatus = () => {
+                const currentServer = SERVERS[currentServerIndex];
+                const statusSpan = serverStatusEl.querySelector('span');
+                statusSpan.textContent = `${currentServer.name} (${currentServer.port})`;
+                statusSpan.className = `text-${currentServer.name === 'Active' ? 'green' : 'blue'}-600`;
+            };
+
+            const getApiUrl = () => {
+                const currentServer = SERVERS[currentServerIndex];
+                return window.location.origin.includes('localhost')
+                    ? `http://localhost:${currentServer.port}`
+                    : `http://active-server-container:${currentServer.port}`;
+            };
+            
+            // --- End of Server Configuration ---
+
+            // --- Custom Message/Confirmation Box to replace alert() and confirm() ---
+            const createMessageBox = () => {
+                const box = document.createElement('div');
+                box.id = 'custom-message-box';
+                box.className = 'fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center hidden';
+                box.innerHTML = `
+                    <div class="bg-white p-6 rounded-lg shadow-lg w-96 text-center">
+                        <p id="custom-message-text" class="text-lg font-medium mb-4"></p>
+                        <div class="flex justify-center space-x-4">
+                            <button id="custom-ok-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-md">OK</button>
+                            <button id="custom-cancel-btn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded-md hidden">Cancel</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(box);
+                return {
+                    show: (msg, isConfirm = false) => {
+                        const messageText = document.getElementById('custom-message-text');
+                        const okBtn = document.getElementById('custom-ok-btn');
+                        const cancelBtn = document.getElementById('custom-cancel-btn');
+                        
+                        messageText.textContent = msg;
+                        cancelBtn.classList.toggle('hidden', !isConfirm);
+                        box.classList.remove('hidden');
+
+                        return new Promise(resolve => {
+                            okBtn.onclick = () => {
+                                box.classList.add('hidden');
+                                resolve(true);
+                            };
+                            cancelBtn.onclick = () => {
+                                box.classList.add('hidden');
+                                resolve(false);
+                            };
+                        });
+                    },
+                    prompt: (msg) => {
+                        const messageText = document.getElementById('custom-message-text');
+                        const okBtn = document.getElementById('custom-ok-btn');
+                        const cancelBtn = document.getElementById('custom-cancel-btn');
+                        
+                        messageText.innerHTML = `${msg} <br/><input id="custom-prompt-input" type="text" class="mt-2 block w-full px-3 py-2 border rounded-md">`;
+                        cancelBtn.classList.remove('hidden');
+                        box.classList.remove('hidden');
+
+                        return new Promise(resolve => {
+                            okBtn.onclick = () => {
+                                const input = document.getElementById('custom-prompt-input');
+                                box.classList.add('hidden');
+                                resolve(input.value);
+                            };
+                            cancelBtn.onclick = () => {
+                                box.classList.add('hidden');
+                                resolve(null);
+                            };
+                        });
+                    }
+                };
+            };
+            const messageBox = createMessageBox();
+            // --- End of custom box ---
+
+            // Helper function to show messages
+            const showMessage = (msg, isError = false) => {
+                messageDiv.textContent = msg;
+                messageDiv.className = `mt-2 font-medium ${isError ? 'text-red-600' : 'text-green-600'}`;
+            };
+            
+            // Toggle admin panel visibility
+            showAdminFeaturesBtn.addEventListener('click', () => {
+                const isHidden = adminPanel.style.display === 'none';
+                adminPanel.style.display = isHidden ? 'block' : 'none';
+                showAdminFeaturesBtn.textContent = isHidden ? 'Hide Admin Features' : 'Show Admin Features';
+                if (!isHidden) {
+                    fetchFlights();
+                    fetchAnnouncementTemplates();
+                }
+            });
+
+            // Generic request function with failover logic
+            const makeRequest = async (path, options, maxRetries = 1) => {
+                for (let i = 0; i <= maxRetries; i++) {
+                    const url = `${getApiUrl()}${path}`;
+                    try {
+                        const response = await fetch(url, options);
+                        if (response.ok) {
+                            // Request was successful, return the response
+                            return response;
+                        } else {
+                            // If the response is not ok, but we get a response, it's a server-side error
+                            // We don't want to retry for a 404 or 500 from a live server
+                            const error = await response.json();
+                            throw new Error(error.message);
+                        }
+                    } catch (error) {
+                        // Network error, probably because the server is down
+                        if (i < maxRetries) {
+                            console.warn(`Request to ${url} failed. Retrying on the next server...`);
+                            currentServerIndex = (currentServerIndex + 1) % SERVERS.length;
+                            updateServerStatus();
+                        } else {
+                            // All retries failed, throw the last error
+                            throw error;
+                        }
+                    }
+                }
+            };
+
+            // --- Announcement Generation ---
+            announcementForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                showMessage('Generating announcement...', false);
+                announcementAudio.src = '';
+                announcementAudio.pause();
+
+                const formData = new FormData(announcementForm);
+                const data = Object.fromEntries(formData.entries());
+
+                try {
+                    const response = await makeRequest('/api/announce', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(data)
+                    });
+
+                    const result = await response.json();
+
+                    showMessage('Announcement generated successfully! Playing now...', false);
+                    announcementAudio.src = result.audioUrl;
+                    announcementAudio.play();
+                } catch (error) {
+                    console.error('Fetch error:', error);
+                    showMessage(`An error occurred: ${error.message}. Please try again.`, true);
+                }
+            });
+
+            // --- Admin Features ---
+
+            // Fetch and display flights
+            async function fetchFlights() {
+                try {
+                    const response = await makeRequest('/admin/flights');
+                    const flights = await response.json();
+                    flightList.innerHTML = '';
+                    if (flights.length === 0) {
+                        flightList.innerHTML = '<li class="text-gray-500 text-sm">No flights found.</li>';
+                    }
+                    flights.forEach(flight => {
+                        const li = document.createElement('li');
+                        li.className = 'bg-white p-4 rounded-lg shadow-sm flex justify-between items-center';
+                        li.innerHTML = `
+                            <span>${flight.flightNumber} - ${flight.destination} (${flight.status})</span>
+                            <button class="bg-red-500 hover:bg-red-600 text-white py-1 px-3 rounded-md delete-btn" data-id="${flight._id}" data-type="flight">Delete</button>
+                        `;
+                        flightList.appendChild(li);
+                    });
+                } catch (error) {
+                    console.error('Error fetching flights:', error);
+                    showMessage('Failed to load flights. Check the server connection.', true);
+                }
+            }
+
+            // Add Flight
+            addFlightForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(addFlightForm);
+                const data = Object.fromEntries(formData.entries());
+                data.scheduledTime = data.scheduledTime ? new Date(data.scheduledTime).toISOString() : undefined;
+                
+                try {
+                    const response = await makeRequest('/admin/flights', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    const result = await response.json();
+                    messageBox.show('Flight added successfully!');
+                    addFlightForm.reset();
+                    fetchFlights();
+                } catch (error) {
+                    console.error('Error adding flight:', error);
+                    messageBox.show(`Error adding flight: ${error.message}`);
+                }
+            });
+
+            // Fetch and display announcement templates
+            async function fetchAnnouncementTemplates() {
+                try {
+                    const response = await makeRequest('/admin/announcements');
+                    const templates = await response.json();
+                    announcementTemplateList.innerHTML = '';
+                    if (templates.length === 0) {
+                        announcementTemplateList.innerHTML = '<li class="text-gray-500 text-sm">No templates found.</li>';
+                    }
+                    templates.forEach(template => {
+                        const li = document.createElement('li');
+                        li.className = 'bg-white p-4 rounded-lg shadow-sm flex justify-between items-center';
+                        li.innerHTML = `
+                            <span>${template.type} (EN: ${template.templateEnglish.substring(0, 30)}... | HI: ${template.templateHindi.substring(0, 30)}...)</span>
+                            <button class="bg-red-500 hover:bg-red-600 text-white py-1 px-3 rounded-md delete-btn" data-id="${template._id}" data-type="announcement">Delete</button>
+                        `;
+                        announcementTemplateList.appendChild(li);
+                    });
+                } catch (error) {
+                    console.error('Error fetching announcement templates:', error);
+                    showMessage('Failed to load announcement templates. Check the server connection.', true);
+                }
+            }
+
+            // Add Announcement Template
+            addAnnouncementForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(addAnnouncementForm);
+                const data = Object.fromEntries(formData.entries());
+                data.variables = data.variables.split(',').map(v => v.trim()).filter(v => v.length > 0);
+
+                try {
+                    const response = await makeRequest('/admin/announcements', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    const result = await response.json();
+                    messageBox.show('Announcement template added successfully!');
+                    addAnnouncementForm.reset();
+                    fetchAnnouncementTemplates();
+                } catch (error) {
+                    console.error('Error adding announcement template:', error);
+                    messageBox.show(`Error adding template: ${error.message}`);
+                }
+            });
+
+            // Handle Delete (Delegation)
+            document.addEventListener('click', async (e) => {
+                if (e.target.classList.contains('delete-btn')) {
+                    const id = e.target.dataset.id;
+                    const type = e.target.dataset.type;
+
+                    const username = await messageBox.prompt("Enter admin username:");
+                    if (!username) return messageBox.show("Admin credentials required.");
+                    const password = await messageBox.prompt("Enter admin password:");
+                    if (!password) return messageBox.show("Admin credentials required.");
+
+                    const confirmDelete = await messageBox.show(`Are you sure you want to delete this ${type}?`, true);
+                    if (confirmDelete) {
+                        try {
+                            const response = await makeRequest(`/admin/${type}s/${id}`, {
+                                method: 'DELETE',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ username, password })
+                            });
+                            const result = await response.json();
+                            messageBox.show(`${type.charAt(0).toUpperCase() + type.slice(1)} deleted!`);
+                            if (type === 'flight') {
+                                fetchFlights();
+                            } else {
+                                fetchAnnouncementTemplates();
+                            }
+                        } catch (error) {
+                            console.error(`Error deleting ${type}:`, error);
+                            messageBox.show(`An error occurred while deleting ${type}: ${error.message}`);
+                        }
+                    }
+                }
+            });
+            updateServerStatus();
+        });
+    </script>
+</body>
+</html>

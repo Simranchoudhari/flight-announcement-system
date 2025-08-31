@@ -1,0 +1,236 @@
+<!-- frontend/templates/announcements.html -->
+{% extends "base.html" %}
+
+{% block title %}Announcement Management - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-broadcast-tower"></i> Announcement Management</h2>
+    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addAnnouncementModal">
+        <i class="fas fa-plus"></i> Schedule Announcement
+    </button>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>Scheduled Announcements</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Flight</th>
+                                <th>Type</th>
+                                <th>Scheduled Time</th>
+                                <th>Status</th>
+                                <th>Languages</th>
+                                <th>Executed</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for announcement in announcements %}
+                            <tr>
+                                <td><strong>{{ announcement.flight_number }}</strong></td>
+                                <td>
+                                    <span class="badge bg-info">{{ announcement.announcement_type }}</span>
+                                </td>
+                                <td>{{ announcement.scheduled_time[:16] }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if announcement.status == 'COMPLETED' else 'warning' }}">
+                                        {{ announcement.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <small>{{ announcement.languages|length }} languages</small>
+                                </td>
+                                <td>{{ announcement.executed_at[:16] if announcement.executed_at else 'N/A' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary" onclick="scheduleBoarding()">
+                        <i class="fas fa-plane-departure"></i> Schedule Boarding
+                    </button>
+                    <button class="btn btn-outline-warning" onclick="scheduleFinalCall()">
+                        <i class="fas fa-exclamation-triangle"></i> Final Call
+                    </button>
+                    <button class="btn btn-outline-info" onclick="scheduleGateChange()">
+                        <i class="fas fa-exchange-alt"></i> Gate Change
+                    </button>
+                    <button class="btn btn-outline-success" onclick="scheduleArrival()">
+                        <i class="fas fa-plane-arrival"></i> Arrival
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5>Language Settings</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Available Languages:</strong></p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check-circle text-success"></i> English (Mandatory)
+                    <li><i class="fas fa-check-circle text-success"></i> Hindi (Mandatory)
+                    <li><i class="fas fa-check-circle text-info"></i> Local Boarding State
+                    <li><i class="fas fa-check-circle text-info"></i> Local Arrival State
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Announcement Modal -->
+<div class="modal fade" id="addAnnouncementModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Schedule New Announcement</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addAnnouncementForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="ann_flight_id" class="form-label">Flight</label>
+                        <select class="form-control" id="ann_flight_id" name="flight_id" required>
+                            <option value="">Select a flight</option>
+                            {% for flight in flights %}
+                            <option value="{{ flight.id }}">{{ flight.flight_number }} - {{ flight.origin }} to {{ flight.destination }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="announcement_type" class="form-label">Announcement Type</label>
+                        <select class="form-control" id="announcement_type" name="announcement_type" required>
+                            <option value="BOARDING">Boarding Call</option>
+                            <option value="FINAL_CALL">Final Call</option>
+                            <option value="GATE_CHANGE">Gate Change</option>
+                            <option value="ARRIVAL">Arrival</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="scheduled_time" class="form-label">Scheduled Time</label>
+                        <input type="datetime-local" class="form-control" id="scheduled_time" name="scheduled_time" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Languages</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="english" id="lang_english" checked disabled>
+                            <label class="form-check-label" for="lang_english">English (Required)</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="hindi" id="lang_hindi" checked disabled>
+                            <label class="form-check-label" for="lang_hindi">Hindi (Required)</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="local_boarding" id="lang_local_boarding" checked>
+                            <label class="form-check-label" for="lang_local_boarding">Local Boarding State</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="local_arrival" id="lang_local_arrival" checked>
+                            <label class="form-check-label" for="lang_local_arrival">Local Arrival State</label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Custom Message (Optional)</label>
+                        <textarea class="form-control" id="message" name="message" rows="3" placeholder="Additional announcement message..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">Schedule Announcement</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Get URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const preSelectedFlightId = urlParams.get('flight_id');
+    
+    if (preSelectedFlightId) {
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('ann_flight_id').value = preSelectedFlightId;
+        });
+    }
+    
+    document.getElementById('addAnnouncementForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const data = Object.fromEntries(formData);
+        
+        // Get selected languages
+        const languages = [];
+        document.querySelectorAll('input[type="checkbox"]:checked').forEach(checkbox => {
+            languages.push(checkbox.value);
+        });
+        data.languages = languages;
+        
+        fetch('/api/create_announcement', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.message) {
+                alert('Announcement scheduled successfully!');
+                location.reload();
+            } else {
+                alert('Error scheduling announcement: ' + (data.error || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error scheduling announcement');
+        });
+    });
+    
+    function scheduleBoarding() {
+        document.getElementById('announcement_type').value = 'BOARDING';
+        const modal = new bootstrap.Modal(document.getElementById('addAnnouncementModal'));
+        modal.show();
+    }
+    
+    function scheduleFinalCall() {
+        document.getElementById('announcement_type').value = 'FINAL_CALL';
+        const modal = new bootstrap.Modal(document.getElementById('addAnnouncementModal'));
+        modal.show();
+    }
+    
+    function scheduleGateChange() {
+        document.getElementById('announcement_type').value = 'GATE_CHANGE';
+        const modal = new bootstrap.Modal(document.getElementById('addAnnouncementModal'));
+        modal.show();
+    }
+    
+    function scheduleArrival() {
+        document.getElementById('announcement_type').value = 'ARRIVAL';
+        const modal = new bootstrap.Modal(document.getElementById('addAnnouncementModal'));
+        modal.show();
+    }
+</script>
+{% endblock %}

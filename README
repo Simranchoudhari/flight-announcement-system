@@ -1,0 +1,37 @@
+# Flight Announcement System
+
+A robust, production-ready flight announcement system built with Flask, PostgreSQL, and Docker, featuring active-passive failover architecture for high availability.
+
+## 🚀 Features
+
+### Core Functionality
+- **Flight Management**: Add, update, and manage flight schedules
+- **Multi-language Announcements**: English, Hindi, and local languages
+- **Scheduled Announcements**: Automatic audio playback at scheduled times
+- **Real-time Dashboard**: Monitor flights, announcements, and system status
+
+### High Availability
+- **Active-Passive Failover**: Automatic failover between servers
+- **Health Monitoring**: Continuous health checks and status monitoring
+- **Shared Database**: PostgreSQL with persistent data
+- **Redis Coordination**: Server coordination and status management
+
+### Audio System
+- **Pre-saved Audio Files**: No external API dependencies
+- **Multi-language Support**: Sequential playback in multiple languages
+- **Announcement Types**: Boarding, Final Call, Gate Change, Arrival
+
+## 🏗️ Architecture
+
+```
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Frontend      │    │  Active Server  │    │ Passive Server  │
+│   (Port 8080)   │◄──►│   (Port 5001)   │◄──►│   (Port 5002)   │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+         │                       │                       │
+         └───────────────────────┼───────────────────────┘
+                                 │
+                    ┌─────────────────┐
+                    │   PostgreSQL    │
+                    │   Database      │
+                    └─────────────────┘

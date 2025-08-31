@@ -1,0 +1,121 @@
+<!-- frontend/templates/schedule.html -->
+{% extends "base.html" %}
+
+{% block title %}Today's Schedule - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-calendar-alt"></i> Today's Schedule</h2>
+    <div>
+        <span class="badge bg-primary">{{ flights|length }} Flights</span>
+        <span class="badge bg-success">{{ announcements|length }} Announcements</span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-plane"></i> Today's Flights</h5>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    {% for flight in flights %}
+                    <div class="timeline-item mb-3">
+                        <div class="d-flex">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content ms-3">
+                                <h6 class="mb-1">{{ flight.flight_number }} - {{ flight.airline }}</h6>
+                                <p class="mb-1"><strong>Route:</strong> {{ flight.origin }} → {{ flight.destination }}</p>
+                                <p class="mb-1"><strong>Departure:</strong> {{ flight.departure_time[11:16] }}</p>
+                                <p class="mb-1"><strong>Gate:</strong> {{ flight.gate or 'TBD' }}</p>
+                                <span class="badge bg-{{ 'success' if flight.status == 'SCHEDULED' else 'warning' }}">{{ flight.status }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-broadcast-tower"></i> Today's Announcements</h5>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    {% for announcement in announcements %}
+                    <div class="timeline-item mb-3">
+                        <div class="d-flex">
+                            <div class="timeline-marker bg-{{ 'success' if announcement.status == 'COMPLETED' else 'warning' }}"></div>
+                            <div class="timeline-content ms-3">
+                                <h6 class="mb-1">{{ announcement.flight_number }} - {{ announcement.announcement_type }}</h6>
+                                <p class="mb-1"><strong>Scheduled:</strong> {{ announcement.scheduled_time[11:16] }}</p>
+                                <p class="mb-1"><strong>Languages:</strong> {{ announcement.languages|length }}</p>
+                                <span class="badge bg-{{ 'success' if announcement.status == 'COMPLETED' else 'warning' }}">{{ announcement.status }}</span>
+                                {% if announcement.executed_at %}
+                                <small class="text-muted d-block">Executed at {{ announcement.executed_at[11:16] }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-bar"></i> Schedule Overview</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <i class="fas fa-plane-departure fa-2x text-primary mb-2"></i>
+                            <h4>{{ flights|selectattr('status', 'equalto', 'SCHEDULED')|list|length }}</h4>
+                            <p>Scheduled Flights</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                            <h4>{{ announcements|selectattr('status', 'equalto', 'PENDING')|list|length }}</h4>
+                            <p>Pending Announcements</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                            <h4>{{ announcements|selectattr('status', 'equalto', 'COMPLETED')|list|length }}</h4>
+                            <p>Completed Announcements</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <i class="fas fa-broadcast-tower fa-2x text-info mb-2"></i>
+                            <h4>{{ (announcements|length * 4) // 4 }}</h4>
+                            <p>Languages Supported</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Auto-refresh schedule every 30 seconds
+    setInterval(function() {
+        location.reload();
+    }, 30000);
+</script>
+{% endblock %}

@@ -1,0 +1,133 @@
+<!-- frontend/templates/flights.html -->
+{% extends "base.html" %}
+
+{% block title %}Flight Management - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-plane"></i> Flight Management</h2>
+    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addFlightModal">
+        <i class="fas fa-plus"></i> Add New Flight
+    </button>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Scheduled Flights</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Flight #</th>
+                        <th>Airline</th>
+                        <th>Origin</th>
+                        <th>Destination</th>
+                        <th>Departure</th>
+                        <th>Gate</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for flight in flights %}
+                    <tr>
+                        <td><strong>{{ flight.flight_number }}</strong></td>
+                        <td>{{ flight.airline }}</td>
+                        <td>{{ flight.origin }}</td>
+                        <td>{{ flight.destination }}</td>
+                        <td>{{ flight.departure_time[:16] }}</td>
+                        <td>{{ flight.gate or 'TBD' }}</td>
+                        <td>
+                            <span class="badge bg-{{ 'success' if flight.status == 'SCHEDULED' else 'warning' }}">{{ flight.status }}</span>
+                        </td>
+                        <td>
+                            <a href="/announcements?flight_id={{ flight.id }}" class="btn btn-sm btn-info">
+                                <i class="fas fa-bullhorn"></i> Announce
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Flight Modal -->
+<div class="modal fade" id="addFlightModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Flight</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addFlightForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="flight_number" class="form-label">Flight Number</label>
+                        <input type="text" class="form-control" id="flight_number" name="flight_number" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="airline" class="form-label">Airline</label>
+                        <input type="text" class="form-control" id="airline" name="airline" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="origin" class="form-label">Origin</label>
+                        <input type="text" class="form-control" id="origin" name="origin" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="destination" class="form-label">Destination</label>
+                        <input type="text" class="form-control" id="destination" name="destination" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="departure_time" class="form-label">Departure Time</label>
+                        <input type="datetime-local" class="form-control" id="departure_time" name="departure_time" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="gate" class="form-label">Gate</label>
+                        <input type="text" class="form-control" id="gate" name="gate">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">Add Flight</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('addFlightForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const data = Object.fromEntries(formData);
+        
+        fetch('/api/create_flight', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.message) {
+                alert('Flight added successfully!');
+                location.reload();
+            } else {
+                alert('Error adding flight: ' + (data.error || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error adding flight');
+        });
+    });
+</script>
+{% endblock %}
